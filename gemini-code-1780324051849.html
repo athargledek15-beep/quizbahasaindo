@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Evaluasi Bahasa Indonesia Lengkap</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --background-color: #f8fafc;
+            --card-color: #ffffff;
+            --text-color: #1e293b;
+            --success-color: #16a34a;
+            --danger-color: #dc2626;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: var(--card-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .card.active {
+            display: block;
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            white-space: pre-line;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: var(--card-color);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-color);
+        }
+
+        .option-btn:hover:not([disabled]) {
+            border-color: var(--primary-color);
+            background-color: #eff6ff;
+        }
+
+        .option-btn[disabled] {
+            cursor: not-allowed;
+        }
+
+        .option-btn.correct {
+            background-color: #dcfce7 !important;
+            border-color: var(--success-color) !important;
+            color: #14532d !important;
+            font-weight: 600;
+        }
+
+        .option-btn.wrong {
+            background-color: #fee2e2 !important;
+            border-color: var(--danger-color) !important;
+            color: #7f1d1d !important;
+        }
+
+        .rationale-box {
+            margin-top: 16px;
+            padding: 14px;
+            background-color: #f1f5f9;
+            border-left: 4px solid #64748b;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            display: none;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .nav-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .nav-btn:disabled {
+            background-color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .result-screen {
+            text-align: center;
+            background-color: var(--card-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 40px 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .score-badge {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Kuis Bahasa Indonesia</h1>
+    
+    <!-- Tempat Pertanyaan Muncul (Akan Diisi oleh JavaScript) -->
+    <div id="quiz-box"></div>
+
+    <!-- Tombol Navigasi -->
+    <div class="navigation">
+        <button id="prev-btn" class="nav-btn" onclick="changeQuestion(-1)" disabled>Sebelumnya</button>
+        <button id="next-btn" class="nav-btn" onclick="changeQuestion(1)">Selanjutnya</button>
+    </div>
+
+    <!-- Layar Hasil Skor Akhir -->
+    <div id="result-box" class="result-screen">
+        <h2>Kuis Selesai!</h2>
+        <p>Berikut adalah hasil evaluasi belajarmu:</p>
+        <div id="final-score" class="score-badge">0 / 0</div>
+        <p id="result-message"></p>
+        <button class="nav-btn" onclick="location.reload()" style="margin-top: 20px;">Ulangi Kuis</button>
+    </div>
+</div>
+
+<script>
+    // DATA PERTANYAAN KUIS (Bisa kamu tambah atau edit di sini)
+    const quizData = [
+        {
+            number: 1,
+            question: "Teks eksplanasi tidak memerlukan fakta atau data untuk mendukung penjelasan ilmiahnya.\n(Materi Soal 16)",
+            options: [
+                { text: "Benar", rationale: "Pernyataan ini salah. Teks eksplanasi membahas fenomena nyata, sehingga wajib didukung fakta dan data objektif.", isCorrect: false },
+                { text: "Salah", rationale: "Benar, teks eksplanasi sangat bergantung pada data ilmiah dan fakta riil untuk menerangkan sebuah peristiwa secara logis.", isCorrect: true }
+            ]
+        },
+        {
+            number: 2,
+            question: "Sebuah ringkasan harus ditulis lebih panjang dari teks asli serta diisi dengan argumen atau opini tambahan dari sang penulis.\n(Materi Soal 17)",
+            options: [
+                { text: "Benar", rationale: "Pernyataan ini salah. Ringkasan sejatinya memangkas teks menjadi lebih pendek dan tidak boleh dicampuri pendapat pribadi penulis.", isCorrect: false },
+                { text: "Salah", rationale: "Benar, tujuan meringkas adalah memadatkan teks asli dengan hanya mengambil ide-ide pokoknya tanpa menambah opini.", isCorrect: true }
+            ]
+        },
+        {
+            number: 3,
+            question: "Dalam kalimat \"Piring itu terjatuh dari meja karena angin,\" penggunaan kata 'terjatuh' menunjukkan bahwa peristiwa tersebut terjadi secara tidak sengaja.\n(Materi Soal 18)",
+            options: [
+                { text: "Benar", rationale: "Benar, salah satu fungsi imbuhan 'ter-' pada kata kerja adalah menyatakan aspek spontanitas atau tindakan yang tidak disengaja.", isCorrect: true },
+                { text: "Salah", rationale: "Pernyataan ini keliru karena kata 'terjatuh' memang bermakna tidak sengaja, berbeda dengan kata 'menjatuhkan'.", isCorrect: false }
+            ]
+        },
+        {
+            number: 4,
+            question: "Lengkapilah bagian rumpang kalimat berikut dengan konjungsi koordinatif pertentangan yang tepat:\n\"Rina ingin pergi ke pasar, ... dia juga harus mengantar adiknya ke sekolah.\"\n(Materi Soal 26)",
+            options: [
+                { text: "karena", rationale: "'Karena' merujuk pada hubungan sebab-akibat, tidak logis jika disandingkan dengan konflik situasi Rina.", isCorrect: false },
+                { text: "tetapi", rationale: "Kata 'tetapi' atau 'namun' sangat tepat untuk menunjukkan dua kondisi atau keinginan yang saling bertolak belakang.", isCorrect: true },
+                { text: "sehingga", rationale: "'Sehingga' memicu hubungan akibat, kurang serasi untuk kalimat ini.", isCorrect: false },
+                { text: "lalu", rationale: "'Lalu' menandai kelanjutan deret waktu peristiwa tunggal.", isCorrect: false }
+            ]
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answeredQuestions = new Array(quizData.length).fill(null); // Menyimpan status jawaban user
+
+    const quizBox = document.getElementById('quiz-box');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const resultBox = document.getElementById('result-box');
+
+    // FUNGSI UNTUK MERENDER KUIS KE HTML
+    function initQuiz() {
+        quizData.forEach((data, qIdx) => {
+            const card = document.createElement('div');
+            card.className = `card ${qIdx === 0 ? 'active' : ''}`;
+            card.id = `q-${qIdx}`;
+
+            card.innerHTML = `
+                <div class="question-number">Pertanyaan ${data.number}</div>
+                <div class="question-text">${data.question}</div>
+                <div class="options-container" id="options-${qIdx}">
+                    ${data.options.map((opt, oIdx) => `
+                        <button class="option-btn" onclick="checkAnswer(${qIdx}, ${oIdx}, ${opt.isCorrect})">
+                            ${opt.text}
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="rationale-box" id="rationale-${qIdx}"></div>
+            `;
+            quizBox.appendChild(card);
+        });
+    }
+
+    // FUNGSI UNTUK MEMERIKSA JAWABAN YANG DIPILIH
+    function checkAnswer(qIdx, oIdx, isCorrect) {
+        if (answeredQuestions[qIdx] !== null) return; // Mencegah klik ulang jika sudah dijawab
+
+        answeredQuestions[qIdx] = oIdx;
+        const optionsContainer = document.getElementById(`options-${qIdx}`);
+        const buttons = optionsContainer.getElementsByClassName('option-btn');
+        const rationaleBox = document.getElementById(`rationale-${qIdx}`);
+        
+        // Logika warna tombol benar / salah
+        if (isCorrect) {
+            buttons[oIdx].classList.add('correct');
+            score++;
+        } else {
+            buttons[oIdx].classList.add('wrong');
+            // Cari dan warnai tombol yang seharusnya benar
+            const correctOptIdx = quizData[qIdx].options.findIndex(opt => opt.isCorrect);
+            buttons[correctOptIdx].classList.add('correct');
+        }
+
+        // Kunci semua tombol di pertanyaan ini agar tidak bisa diklik lagi
+        for (let btn of buttons) {
+            btn.disabled = true;
+        }
+
+        // Tampilkan Pembahasan (Rationale)
+        rationaleBox.innerText = `Pembahasan: ${quizData[qIdx].options[oIdx].rationale}`;
+        rationaleBox.style.display = "block";
+    }
+
+    // FUNGSI TOMBOL NAVIGASI (SEBELUMNYA / SELANJUTNYA)
+    function changeQuestion(direction) {
+        // Sembunyikan pertanyaan saat ini
+        document.getElementById(`q-${currentQuestionIndex}`).classList.remove('active');
+
+        currentQuestionIndex += direction;
+
+        // Jika kuis selesai (melewati pertanyaan terakhir)
+        if (currentQuestionIndex >= quizData.length) {
+            showResults();
+            return;
+        }
+
+        // Tampilkan pertanyaan baru
+        document.getElementById(`q-${currentQuestionIndex}`).classList.add('active');
+
+        // Atur status tombol navigasi
+        prevBtn.disabled = currentQuestionIndex === 0;
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextBtn.innerText = "Lihat Hasil";
+        } else {
+            nextBtn.innerText = "Selanjutnya";
+        }
+    }
+
+    // FUNGSI MENAMPILKAN SKOR AKHIR
+    function showResults() {
+        quizBox.style.display = "none";
+        document.querySelector('.navigation').style.display = "none";
+        
+        resultBox.style.display = "block";
+        document.getElementById('final-score').innerText = `${score} / ${quizData.length}`;
+        
+        const messageEl = document.getElementById('result-message');
+        const percentage = (score / quizData.length) * 100;
+        
+        if (percentage === 100) {
+            messageEl.innerText = "Luar biasa! Kamu menjawab semua pertanyaan dengan sempurna! 🎯";
+        } else if (percentage >= 70) {
+            messageEl.innerText = "Kerja bagus! Pemahaman materi Bahasa Indonesiamu sudah sangat baik. 👍";
+        } else {
+            messageEl.innerText = "Jangan berkecil hati. Yuk, baca lagi pembahasannya dan coba lagi! 📚";
+        }
+    }
+
+    // Jalankan kuis saat halaman dimuat
+    initQuiz();
+</script>
+
+</body>
+</html>
